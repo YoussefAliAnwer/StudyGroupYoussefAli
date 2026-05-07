@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Groups — University</title>
+  <style>
+    /* ── Design System ─────────────────────────────────────── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0f1117;
+      --bg2: #161b27;
+      --bg3: #1e2535;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #e8eaf0;
+      --muted: #7b8299;
+      --accent: #5b8dee;
+      --accent2: #3d6fd4;
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #f87171;
+      --purple: #a78bfa;
+      --teal: #2dd4bf;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; min-height: 100vh;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+      position: fixed; top: 0; left: 0;
+      display: flex; flex-direction: column;
+    }
+    .main { margin-left: 240px; flex: 1; }
+    .topbar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .content { padding: 28px; max-width: 1200px; }
+
+    /* ── Sidebar ────────────────────────────────────────────── */
+    .logo {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .logo-icon { font-size: 24px; margin-bottom: 4px; }
+    .logo-text { font-size: 15px; font-weight: 700; color: var(--text); }
+    .logo-sub { font-size: 11px; color: var(--muted); }
+    .nav-section { padding: 0 12px; margin-bottom: 8px; }
+    .nav-label {
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .1em;
+      padding: 8px 8px 4px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 14px; color: var(--muted);
+      transition: background .2s, color .2s, transform .15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--bg3); color: var(--text); transform: translateX(2px); }
+    .nav-item.active { background: rgba(91,141,238,0.15); color: var(--accent); }
+    .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+    .sidebar-footer { margin-top: auto; padding: 16px 12px 0; border-top: 1px solid var(--border); }
+    .user-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 8px; border-radius: 8px;
+      cursor: pointer; transition: background .2s;
+    }
+    .user-card:hover { background: var(--bg3); }
+
+    /* ── Avatar (image-based) ───────────────────────────────── */
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 50%;
+      display: block;
+    }
+    /* Topbar profile avatar (larger) */
+    .topbar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
+      overflow: hidden; cursor: pointer;
+      border: 2px solid var(--border2);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .topbar-avatar:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,141,238,0.2); }
+    .topbar-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 50%;
+      display: block;
+    }
+    .user-name { font-size: 13px; font-weight: 500; }
+    .user-role { font-size: 11px; color: var(--muted); }
+
+    /* ── Cards & Stats ──────────────────────────────────────── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 28px; font-weight: 700; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .stat-icon { font-size: 20px; margin-bottom: 10px; }
+
+    /* ── Section Headers ────────────────────────────────────── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 16px; font-weight: 600; }
+
+    /* ── Buttons ────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 8px; font-size: 13px;
+      cursor: pointer; border: none; font-weight: 500;
+      transition: background .2s, color .2s, transform .15s, box-shadow .2s, opacity .2s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent2); box-shadow: 0 4px 12px rgba(91,141,238,0.35); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+    .btn-danger { background: rgba(248,113,113,.15); color: var(--danger); border: 1px solid rgba(248,113,113,.2); }
+    .btn-danger:hover:not(:disabled) { background: rgba(248,113,113,.25); box-shadow: 0 4px 12px rgba(248,113,113,0.2); }
+
+    /* ── Tables ─────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .06em;
+      padding: 12px 16px; text-align: left;
+      border-bottom: 1px solid var(--border); background: var(--bg3);
+    }
+    td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ── Badges ─────────────────────────────────────────────── */
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 500;
+      padding: 2px 8px; border-radius: 20px;
+    }
+    .badge-blue { background: rgba(91,141,238,.2); color: var(--accent); }
+    .badge-green { background: rgba(74,222,128,.15); color: var(--success); }
+    .badge-yellow { background: rgba(250,204,21,.15); color: var(--warning); }
+    .badge-red { background: rgba(248,113,113,.15); color: var(--danger); }
+    .badge-purple { background: rgba(167,139,250,.15); color: var(--purple); }
+    .badge-gray { background: rgba(255,255,255,.07); color: var(--muted); }
+
+    /* ── Groups Grid ────────────────────────────────────────── */
+    .groups-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+
+    /* ── Card Fade-in & Slide-up Animation ───────────────────── */
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .group-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; cursor: pointer;
+      transition: border-color .25s, transform .2s, box-shadow .25s;
+      animation: cardEnter .4s cubic-bezier(.22,1,.36,1) both;
+    }
+    /* Stagger delays for existing cards */
+    .groups-grid .group-card:nth-child(1) { animation-delay: .05s; }
+    .groups-grid .group-card:nth-child(2) { animation-delay: .10s; }
+    .groups-grid .group-card:nth-child(3) { animation-delay: .15s; }
+    .groups-grid .group-card:nth-child(4) { animation-delay: .20s; }
+    .groups-grid .group-card:nth-child(5) { animation-delay: .25s; }
+    .groups-grid .group-card:nth-child(6) { animation-delay: .30s; }
+
+    .group-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.35); }
+    .group-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .group-emoji { font-size: 28px; margin-bottom: 8px; }
+    .group-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .group-subject { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .group-meta { display: flex; gap: 12px; }
+    .group-meta-item { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+
+    /* ── Tasks ──────────────────────────────────────────────── */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-item {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color .2s, background .2s;
+    }
+    .task-item:hover { border-color: var(--border2); background: rgba(255,255,255,0.02); }
+    .task-check {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--border2); cursor: pointer;
+      flex-shrink: 0; transition: all .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .task-check:hover { border-color: var(--success); }
+    .task-check.done { background: var(--success); border-color: var(--success); }
+    .task-check.done::after { content: '✓'; font-size: 11px; color: #0f1117; font-weight: 700; }
+    .task-text { flex: 1; font-size: 13px; }
+    .task-text.done { text-decoration: line-through; color: var(--muted); }
+    .task-due { font-size: 11px; color: var(--muted); }
+
+    /* ── Grid helpers ───────────────────────────────────────── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+    .card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: border-color .2s;
+    }
+    .card:hover { border-color: var(--border2); }
+    .card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    /* ── Progress bar ───────────────────────────────────────── */
+    .progress-wrap { margin-bottom: 14px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .progress-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width .5s cubic-bezier(.22,1,.36,1); }
+
+    /* ── Page sections ──────────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Modal ──────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65); z-index: 100;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(3px);
+      transition: opacity .25s;
+    }
+    .modal-overlay.open { display: flex; animation: overlayIn .2s ease; }
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .modal {
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: 14px; padding: 28px; width: 460px; max-width: 95vw;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      animation: modalSlideIn .25s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes modalSlideIn {
+      from { opacity: 0; transform: scale(.96) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .form-input {
+      width: 100%; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 13px;
+      color: var(--text); outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      font-family: inherit;
+    }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,141,238,0.12); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    /* Password field hint */
+    .password-hint {
+      font-size: 11px; color: var(--muted); margin-top: 5px;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* ── Topbar search ──────────────────────────────────────── */
+    .search-input {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px; font-size: 13px;
+      color: var(--text); outline: none; width: 240px;
+      transition: border-color .2s, box-shadow .2s; font-family: inherit;
+    }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,141,238,0.12); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .notif-btn {
+      width: 34px; height: 34px; background: var(--bg3);
+      border: 1px solid var(--border); border-radius: 8px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; position: relative;
+      transition: background .2s, border-color .2s;
+    }
+    .notif-btn:hover { background: var(--bg2); border-color: var(--border2); }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 7px; height: 7px; background: var(--danger);
+      border-radius: 50%; border: 1.5px solid var(--bg2);
+    }
+    .tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; }
+
+    /* ── Group Actions (Edit/Delete) ─────────────────────────── */
+    .leader-card { border-color: rgba(167,139,250,.2); }
+    .group-actions { display: flex; gap: 8px; }
+    .group-actions .btn { flex: 1; justify-content: center; }
+
+    /* ── Emoji Picker ───────────────────────────────────────── */
+    .emoji-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .emoji-opt {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--bg3);
+      cursor: pointer; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .emoji-opt:hover { border-color: var(--accent); background: rgba(91,141,238,.1); transform: scale(1.1); }
+    .emoji-opt.selected { border-color: var(--accent); background: rgba(91,141,238,.2); }
+
+    /* ── Delete confirm ─────────────────────────────────────── */
+    .delete-modal .modal { max-width: 380px; text-align: center; }
+    .delete-icon { font-size: 44px; margin-bottom: 12px; }
+    .delete-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .delete-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .delete-input-wrap { text-align: left; margin-bottom: 16px; }
+
+    /* ── Toast notification ─────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 999;
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: 10px; padding: 12px 18px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; box-shadow: var(--shadow);
+      transform: translateY(80px); opacity: 0;
+      transition: all .35s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { font-size: 18px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">StudyGroups</div>
+      <div class="logo-sub">University Platform</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">⊞</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('groups')">
+        <span class="nav-icon">👥</span> Study Groups
+      </div>
+      <div class="nav-item" onclick="showPage('sessions')">
+        <span class="nav-icon">📅</span> Sessions
+      </div>
+      <div class="nav-item" onclick="showPage('tasks')">
+        <span class="nav-icon">✅</span> My Tasks
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Admin</div>
+      <div class="nav-item" onclick="showPage('admin')">
+        <span class="nav-icon">🛡️</span> Admin Panel
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <!-- Profile image: place profile-user.jpg in the same folder to activate -->
+        <div class="avatar">
+          <img src="profile-user.jpg" alt="Youssef Ali"
+               onerror="this.style.display='none';this.parentElement.textContent='YA'" />
+        </div>
+        <div>
+          <div class="user-name">Youssef Ali</div>
+          <div class="user-role">Group Leader</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="main">
+    <div class="topbar">
+      <input class="search-input" type="text" placeholder="🔍  Search groups, sessions..." />
+      <div class="topbar-right">
+        <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+        <!-- Topbar profile avatar with image -->
+        <div class="topbar-avatar" title="Youssef Ali — Group Leader">
+          <img src="profile-user.jpg" alt="Youssef Ali"
+               onerror="this.style.display='none';this.parentElement.textContent='YA'" />
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('createGroupModal').classList.add('open')">
+          + New Group
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD PAGE ══ -->
+    <div class="content page active" id="page-dashboard">
+      <div style="margin-bottom:24px">
+        <div style="font-size:22px;font-weight:700;margin-bottom:4px">Good morning, Youssef Ali 👋</div>
+        <div style="font-size:14px;color:var(--muted)">You have 3 upcoming sessions this week</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">My Groups</div>
+          <div class="stat-val" style="color:var(--accent)">4</div>
+          <div class="stat-sub">+1 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Upcoming Sessions</div>
+          <div class="stat-val" style="color:var(--teal)">3</div>
+          <div class="stat-sub">Next: Tomorrow 4pm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Tasks Completed</div>
+          <div class="stat-val" style="color:var(--success)">12</div>
+          <div class="stat-sub">8 remaining</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-label">Attendance Rate</div>
+          <div class="stat-val" style="color:var(--warning)">87%</div>
+          <div class="stat-sub">Above average</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Upcoming Sessions -->
+        <div class="card">
+          <div class="card-title">📅 Upcoming Sessions</div>
+          <div class="table-wrap" style="border:none;background:transparent">
+            <table>
+              <tr>
+                <td>
+                  <div style="font-size:13px;font-weight:500">Database Review</div>
+                  <div style="font-size:12px;color:var(--muted)">SQL Group · Room B204</div>
+                </td>
+                <td><span class="badge badge-green">Tomorrow 4pm</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="font-size:13px;font-weight:500">project IS</div>
+                  <div style="font-size:12px;color:var(--muted)">Group Study · Online</div>
+                </td>
+                <td><span class="badge badge-blue">Sat 6pm</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="font-size:13px;font-weight:500">Math Problem Set</div>
+                  <div style="font-size:12px;color:var(--muted)">Calculus Masters · Lib 3</div>
+                </td>
+                <td><span class="badge badge-yellow">Sun 2pm</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Task Progress -->
+        <div class="card">
+          <div class="card-title">📊 Task Progress by Group</div>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>Programming Group</span><span style="color:var(--success)">80%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--success)"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>Logic Gates Study</span><span style="color:var(--accent)">55%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--accent)"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>Calculus Masters</span><span style="color:var(--warning)">30%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--warning)"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-header"><span>Is Project Team</span><span style="color:var(--purple)">95%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:95%;background:var(--purple)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Tasks -->
+      <div class="section-header">
+        <div class="section-title">📋 My Tasks</div>
+        <button class="btn btn-ghost btn-sm" onclick="showPage('tasks')">View all →</button>
+      </div>
+      <div class="task-list">
+        <div class="task-item">
+          <div class="task-check done" onclick="toggleTask(this)"></div>
+          <div style="flex:1"><div class="task-text done">Chapter 2 — B-arrays and Functions</div><div class="task-due">Programming Group · Due yesterday</div></div>
+          <span class="badge badge-green">Done</span>
+        </div>
+        <div class="task-item">
+          <div class="task-check" onclick="toggleTask(this)"></div>
+          <div style="flex:1"><div class="task-text">Assignment 1</div><div class="task-due">Is Project Team · Due tomorrow</div></div>
+          <span class="badge badge-yellow">In Progress</span>
+        </div>
+        <div class="task-item">
+          <div class="task-check" onclick="toggleTask(this)"></div>
+          <div style="flex:1"><div class="task-text">Summarize Chapter 1 Logic Design</div><div class="task-due">Logic Gates Study · Due Sun</div></div>
+          <span class="badge badge-blue">Todo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GROUPS PAGE ══ -->
+    <div class="content page" id="page-groups">
+      <div class="section-header" style="margin-bottom:20px">
+        <div>
+          <div style="font-size:22px;font-weight:700">Study Groups</div>
+          <div style="font-size:14px;color:var(--muted)">Browse and join active groups</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('createGroupModal').classList.add('open')">
+          + Create Group
+        </button>
+      </div>
+
+      <div class="groups-grid" id="groupsGrid">
+        <div class="group-card" data-password="">
+          <div class="group-emoji">🧮</div>
+          <div class="group-header">
+            <div><div class="group-name">Programming Group</div><div class="group-subject">Computer Science</div></div>
+            <span class="badge badge-green">Joined</span>
+          </div>
+          <div class="group-meta">
+            <div class="group-meta-item">👤 18 members</div>
+            <div class="group-meta-item">📅 3 sessions</div>
+          </div>
+        </div>
+        <div class="group-card" data-password="">
+          <div class="group-emoji">⚙️</div>
+          <div class="group-header">
+            <div><div class="group-name">Logic Gates Group</div><div class="group-subject">Logic Design</div></div>
+            <span class="badge badge-green">Joined</span>
+          </div>
+          <div class="group-meta">
+            <div class="group-meta-item">👤 12 members</div>
+            <div class="group-meta-item">📅 5 sessions</div>
+          </div>
+        </div>
+        <div class="group-card" data-password="">
+          <div class="group-emoji">📐</div>
+          <div class="group-header">
+            <div><div class="group-name">Calculus Masters</div><div class="group-subject">Mathematics</div></div>
+            <span class="badge badge-green">Joined</span>
+          </div>
+          <div class="group-meta">
+            <div class="group-meta-item">👤 22 members</div>
+            <div class="group-meta-item">📅 7 sessions</div>
+          </div>
+        </div>
+
+        <!-- Leader card — has Edit + Delete buttons -->
+        <div class="group-card leader-card" id="card-webdev" data-password="webdev2025">
+          <div class="group-emoji">🌐</div>
+          <div class="group-header">
+            <div><div class="group-name">IS Project Team</div><div class="group-subject">Software Engineering</div></div>
+            <span class="badge badge-purple">Leader</span>
+          </div>
+          <div class="group-meta" style="margin-bottom:12px">
+            <div class="group-meta-item">👤 5 members</div>
+            <div class="group-meta-item">📅 6 sessions</div>
+          </div>
+          <div class="group-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal({id:'webdev', name:'IS Project Team', subject:'Software Engineering', description:'Full-stack web development study group focused on React and Node.js projects.', maxMembers:20, visibility:'Public', emoji:'🌐'})">
+              ✏️ Edit
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete('webdev','IS Project Team')">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="group-card" data-password="">
+          <div class="group-emoji">🗄️</div>
+          <div class="group-header">
+            <div><div class="group-name">Electronics Lec 1</div><div class="group-subject">Electronics</div></div>
+            <span class="badge badge-gray">Open</span>
+          </div>
+          <div class="group-meta">
+            <div class="group-meta-item">👤 14 members</div>
+            <div class="group-meta-item">📅 4 sessions</div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%">Join Group</button>
+        </div>
+        <div class="group-card" data-password="">
+          <div class="group-emoji">🔐</div>
+          <div class="group-header">
+            <div><div class="group-name">Scientific Thinking</div><div class="group-subject">CS</div></div>
+            <span class="badge badge-gray">Open</span>
+          </div>
+          <div class="group-meta">
+            <div class="group-meta-item">👤 7 members</div>
+            <div class="group-meta-item">📅 2 sessions</div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%">Join Group</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SESSIONS PAGE ══ -->
+    <div class="content page" id="page-sessions">
+      <div class="section-header" style="margin-bottom:20px">
+        <div>
+          <div style="font-size:22px;font-weight:700">Study Sessions</div>
+          <div style="font-size:14px;color:var(--muted)">All scheduled and past sessions</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('createSessionModal').classList.add('open')">
+          + Schedule Session
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Session</th><th>Group</th><th>Date</th><th>Time</th><th>Location</th><th>Status</th><th>Tasks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div style="font-weight:500">Assignment 1</div></td>
+              <td><span class="badge badge-blue">Information Systems</span></td>
+              <td>May 9, 2026</td><td>4:00 PM</td><td>Room B204</td>
+              <td><span class="badge badge-yellow">Scheduled</span></td><td>5</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:500">Electronics Lec 1</div></td>
+              <td><span class="badge badge-purple">Electronics</span></td>
+              <td>May 10, 2026</td><td>6:00 PM</td><td>Online (Zoom)</td>
+              <td><span class="badge badge-yellow">Scheduled</span></td><td>3</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:500">Math section 2</div></td>
+              <td><span class="badge badge-green">Math2</span></td>
+              <td>May 11, 2026</td><td>2:00 PM</td><td>Library Floor 3</td>
+              <td><span class="badge badge-yellow">Scheduled</span></td><td>8</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:500">Scientific Thinking lec 5</div></td>
+              <td><span class="badge badge-blue">Scientific Thinking</span></td>
+              <td>Apr 28, 2026</td><td>5:00 PM</td><td>Online (Meet)</td>
+              <td><span class="badge badge-green">Completed</span></td><td>11</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:500">presentation part</div></td>
+              <td><span class="badge badge-blue">Technical Writing</span></td>
+              <td>Apr 22, 2026</td><td>3:00 PM</td><td>Lab 201</td>
+              <td><span class="badge badge-green">Completed</span></td><td>6</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:500">project IS Session</div></td>
+              <td><span class="badge badge-purple">Information Systems</span></td>
+              <td>Apr 18, 2026</td><td>4:00 PM</td><td>Room A110</td>
+              <td><span class="badge badge-red">Cancelled</span></td><td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ TASKS PAGE ══ -->
+    <div class="content page" id="page-tasks">
+      <div style="font-size:22px;font-weight:700;margin-bottom:4px">My Tasks</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:24px">8 tasks remaining across all groups</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Group / Session</th><th>Due Date</th><th>Priority</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Assignment 1</td>
+              <td><span style="color:var(--muted);font-size:12px">Information Systems</span></td>
+              <td>May 9, 2026</td>
+              <td><span class="badge badge-red">High</span></td>
+              <td><span class="badge badge-yellow">In Progress</span></td>
+            </tr>
+            <tr>
+              <td>Electronics Lec 1</td>
+              <td><span style="color:var(--muted);font-size:12px">Electronics</span></td>
+              <td>May 10, 2026</td>
+              <td><span class="badge badge-yellow">Medium</span></td>
+              <td><span class="badge badge-blue">Todo</span></td>
+            </tr>
+            <tr>
+              <td>Math section 2</td>
+              <td><span style="color:var(--muted);font-size:12px">Math2</span></td>
+              <td>May 10, 2026</td>
+              <td><span class="badge badge-red">High</span></td>
+              <td><span class="badge badge-blue">Todo</span></td>
+            </tr>
+            <tr>
+              <td>Scientific Thinking lec 5</td>
+              <td><span style="color:var(--muted);font-size:12px">Scientific Thinking</span></td>
+              <td>May 11, 2026</td>
+              <td><span class="badge badge-yellow">Medium</span></td>
+              <td><span class="badge badge-blue">Todo</span></td>
+            </tr>
+            <tr>
+              <td>project IS Session</td>
+              <td><span style="color:var(--muted);font-size:12px">Information Systems</span></td>
+              <td>Apr 18, 2026</td>
+              <td><span class="badge badge-gray">Low</span></td>
+              <td><span class="badge badge-green">Done</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ADMIN PAGE ══ -->
+    <div class="content page" id="page-admin">
+      <div style="font-size:22px;font-weight:700;margin-bottom:4px">Admin Panel</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:24px">Manage all users and groups</div>
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-label">Total Students</div><div class="stat-val" style="color:var(--accent)">342</div></div>
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Total Groups</div><div class="stat-val" style="color:var(--teal)">47</div></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-label">Total Sessions</div><div class="stat-val" style="color:var(--success)">189</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Total Tasks</div><div class="stat-val" style="color:var(--warning)">920</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">👤 All Students</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Email</th><th>Role</th><th>Groups</th><th>Tasks</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <!-- Admin row: profile image with initials fallback -->
+                  <div class="avatar" style="width:28px;height:28px;font-size:11px;background:linear-gradient(135deg,#4ade80,#22d3ee)">
+                    <img src="profile-user.jpg" alt="YA"
+                         onerror="this.style.display='none';this.parentElement.textContent='YA'" />
+                  </div>
+                  Youssef Ali
+                </div>
+              </td>
+              <td style="color:var(--muted)">Youssef.Ali@gmail.com</td>
+              <td><span class="badge badge-red">Admin</span></td>
+              <td>6</td><td>20</td>
+              <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+            </tr>
+            <tr>
+            
+
+
+              <td>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <!-- Admin row: profile image with initials fallback -->
+                  <div class="avatar" style="width:28px;height:28px;font-size:11px;background:linear-gradient(135deg,#4ade80,#22d3ee)">
+                    <img src="profile-user1.jpg" alt="YA"
+                         onerror="this.style.display='none';this.parentElement.textContent='YA'" />
+                  </div>
+                  Youssef Nady
+                </div>
+              </td>
+              <td style="color:var(--muted)">Youssef.Nady@gmail.com</td>
+              <td><span class="badge badge-purple">Leader</span></td>
+              <td>6</td><td>20</td>
+              <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+                
+
+
+            
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="avatar" style="width:28px;height:28px;font-size:11px;background:linear-gradient(135deg,#4ade80,#22d3ee)">
+                    <img src="profile-user2.png" alt="YA"
+                         onerror="this.style.display='none';this.parentElement.textContent='YA'" />
+                  </div>
+                  Youssef Algarhy
+                </div>
+              </td>
+              <td style="color:var(--muted)">Algarhy@gmail.com</td>
+              <td><span class="badge badge-blue">Student</span></td>
+              <td>6</td><td>20</td>
+              <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+
+
+
+
+
+            <div style="display:flex;align-items:center;gap:8px">
+                   <div class="avatar" style="width:28px;height:28px;font-size:11px;background:linear-gradient(135deg,#4ade80,#22d3ee)">
+                    <img src="profile-user3.jpg" alt="YM"
+                         onerror="this.style.display='none';this.parentElement.textContent='YM'" />
+                  </div>
+                  Youssef M.Shury
+                </div>
+              </td>
+              <td style="color:var(--muted)">Youssef.M.Shury@gmail.com</td>
+              <td><span class="badge badge-blue">Student</span></td>
+              <td>6</td><td>20</td>
+              <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+
+
+
+
+            <div style="display:flex;align-items:center;gap:8px">
+                   <div class="avatar" style="width:28px;height:28px;font-size:11px;background:linear-gradient(135deg,#4ade80,#22d3ee)">
+                    <img src="profile-user4.jpg" alt="YH"
+                         onerror="this.style.display='none';this.parentElement.textContent='YH'" />
+                  </div>
+                  Youssef Hamada
+                </div>
+              </td>
+              <td style="color:var(--muted)">youssef.hamada@gmail.com</td>
+              <td><span class="badge badge-blue">Student</span></td>
+              <td>6</td><td>20</td>
+              <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+
+           
+           
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CREATE GROUP MODAL ════════════════════════════════════ -->
+<div class="modal-overlay" id="createGroupModal">
+  <div class="modal">
+    <div class="modal-title">👥 Create Study Group</div>
+    <div class="form-group">
+      <label class="form-label">Group Name <span style="color:var(--danger)">*</span></label>
+      <input class="form-input" id="create-name" type="text" placeholder="e.g. Algorithms Study Group" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Subject <span style="color:var(--danger)">*</span></label>
+        <input class="form-input" id="create-subject" type="text" placeholder="e.g. Computer Science" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Max Members</label>
+        <input class="form-input" id="create-maxMembers" type="number" value="30" min="2" max="100" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description (optional)</label>
+      <textarea class="form-input" id="create-description" rows="3" placeholder="What will this group focus on?"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Visibility</label>
+      <select class="form-input" id="create-visibility">
+        <option value="Public">Public — anyone can join</option>
+        <option value="Private">Private — approval required</option>
+      </select>
+    </div>
+    <!-- ✦ NEW: Group Password field ✦ -->
+    <div class="form-group">
+      <label class="form-label">Group Password <span style="color:var(--danger)">*</span></label>
+      <input class="form-input" id="create-password" type="password" placeholder="Set a password for deletion" />
+      <div class="password-hint">🔒 Required to delete this group later. Keep it safe.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createGroup()">Create Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCHEDULE SESSION MODAL ════════════════════════════════ -->
+<div class="modal-overlay" id="createSessionModal">
+  <div class="modal">
+    <div class="modal-title">📅 Schedule Study Session</div>
+    <div class="form-group">
+      <label class="form-label">Session Title</label>
+      <input class="form-input" type="text" placeholder="e.g. Midterm Review" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Group</label>
+      <select class="form-input">
+        <option>Information Systems</option>
+        <option>Logic gates</option>
+        <option>Programming Fundamentals</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time</label>
+        <input class="form-input" type="time" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Duration (minutes)</label>
+        <input class="form-input" type="number" value="60" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-input" type="text" placeholder="Room / Online" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('createSessionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('createSessionModal')">Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EDIT GROUP MODAL ══════════════════════════════════════ -->
+<div class="modal-overlay" id="editGroupModal">
+  <div class="modal" style="width:520px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div class="modal-title" style="margin:0">✏️ Edit Study Group</div>
+      <div style="font-size:11px;color:var(--muted);background:var(--bg3);padding:3px 8px;border-radius:6px">
+        Leader Only
+      </div>
+    </div>
+
+    <!-- Emoji picker -->
+    <div class="form-group">
+      <label class="form-label">Group Icon</label>
+      <div class="emoji-grid" id="emojiPicker">
+        <div class="emoji-opt selected" data-emoji="🌐" onclick="selectEmoji(this)">🌐</div>
+        <div class="emoji-opt" data-emoji="🧮" onclick="selectEmoji(this)">🧮</div>
+        <div class="emoji-opt" data-emoji="⚙️" onclick="selectEmoji(this)">⚙️</div>
+        <div class="emoji-opt" data-emoji="📐" onclick="selectEmoji(this)">📐</div>
+        <div class="emoji-opt" data-emoji="🗄️" onclick="selectEmoji(this)">🗄️</div>
+        <div class="emoji-opt" data-emoji="🔐" onclick="selectEmoji(this)">🔐</div>
+        <div class="emoji-opt" data-emoji="📊" onclick="selectEmoji(this)">📊</div>
+        <div class="emoji-opt" data-emoji="🤖" onclick="selectEmoji(this)">🤖</div>
+        <div class="emoji-opt" data-emoji="🧬" onclick="selectEmoji(this)">🧬</div>
+        <div class="emoji-opt" data-emoji="📡" onclick="selectEmoji(this)">📡</div>
+        <div class="emoji-opt" data-emoji="🎮" onclick="selectEmoji(this)">🎮</div>
+        <div class="emoji-opt" data-emoji="📚" onclick="selectEmoji(this)">📚</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Group Name</label>
+      <input class="form-input" id="edit-name" type="text" placeholder="e.g. Algorithms Study Group" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Subject</label>
+        <input class="form-input" id="edit-subject" type="text" placeholder="e.g. Computer Science" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Max Members</label>
+        <input class="form-input" id="edit-maxMembers" type="number" min="2" max="100" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" id="edit-description" rows="3" placeholder="What will this group focus on?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Visibility</label>
+      <select class="form-input" id="edit-visibility">
+        <option value="Public">Public — anyone can join</option>
+        <option value="Private">Private — approval required</option>
+      </select>
+    </div>
+
+    <!-- Live preview -->
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:20px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em">Preview</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div id="preview-emoji" style="font-size:32px">🌐</div>
+        <div>
+          <div id="preview-name" style="font-size:14px;font-weight:600">Web Dev Team</div>
+          <div id="preview-subject" style="font-size:12px;color:var(--muted)">Software Engineering</div>
+        </div>
+        <span class="badge badge-purple" style="margin-left:auto">Leader</span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('editGroupModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGroupEdit()">💾 Save Changes</button>
+    </div>
+
+    <input type="hidden" id="edit-groupId" />
+    <input type="hidden" id="edit-emoji" value="🌐" />
+  </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══════════════════════════════════ -->
+<div class="modal-overlay delete-modal" id="deleteGroupModal">
+  <div class="modal">
+    <div class="delete-icon">⚠️</div>
+    <div class="delete-title">Delete this group?</div>
+    <div class="delete-sub" id="delete-sub-text">
+      This will permanently delete <strong id="delete-group-name">Web Dev Team</strong>
+      and all its sessions and tasks. This cannot be undone.
+    </div>
+    <div class="delete-input-wrap">
+      <!-- ✦ UPDATED: Password confirmation instead of group name ✦ -->
+      <label class="form-label">Enter the group password to confirm:</label>
+      <input class="form-input" id="delete-confirm-input" type="password"
+             placeholder="Enter group password..." oninput="checkDeleteConfirm()" />
+      <div class="password-hint" style="margin-top:6px">🔐 This is the password set when the group was created.</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('deleteGroupModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn" style="flex:1;opacity:.4;cursor:not-allowed" disabled onclick="executeDelete()">
+        🗑️ Delete Group
+      </button>
+    </div>
+    <input type="hidden" id="delete-groupId" />
+    <input type="hidden" id="delete-groupName-hidden" />
+    <input type="hidden" id="delete-groupPassword-hidden" />
+  </div>
+</div>
+
+<!-- ══ TOAST ════════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Group updated successfully!</span>
+</div>
+
+<script>
+  /* ── Page Navigation ──────────────────────────────────── */
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  function toggleTask(el) {
+    el.classList.toggle('done');
+    const textEl = el.nextElementSibling.querySelector('.task-text');
+    if (textEl) textEl.classList.toggle('done');
+  }
+
+  /* ── Modal helpers ────────────────────────────────────── */
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function closeCreateModal() {
+    closeModal('createGroupModal');
+    // Reset form fields
+    ['create-name','create-subject','create-description','create-password'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const maxEl = document.getElementById('create-maxMembers');
+    if (maxEl) maxEl.value = '30';
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+
+  /* ── Toast ────────────────────────────────────────────── */
+  function showToast(msg, icon = '✅') {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-icon').textContent = icon;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* ── Emoji Picker ─────────────────────────────────────── */
+  function selectEmoji(el) {
+    document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    const emoji = el.dataset.emoji;
+    document.getElementById('edit-emoji').value = emoji;
+    document.getElementById('preview-emoji').textContent = emoji;
+  }
+
+  /* ── Live preview ─────────────────────────────────────── */
+  function bindPreview() {
+    document.getElementById('edit-name').addEventListener('input', e => {
+      document.getElementById('preview-name').textContent = e.target.value || 'Group Name';
+    });
+    document.getElementById('edit-subject').addEventListener('input', e => {
+      document.getElementById('preview-subject').textContent = e.target.value || 'Subject';
+    });
+  }
+
+  /* ── Create Group ─────────────────────────────────────── */
+  let groupCounter = 100; // unique ID counter for new groups
+
+  function createGroup() {
+    const name        = document.getElementById('create-name').value.trim();
+    const subject     = document.getElementById('create-subject').value.trim();
+    const description = document.getElementById('create-description').value.trim();
+    const maxMembers  = parseInt(document.getElementById('create-maxMembers').value) || 30;
+    const visibility  = document.getElementById('create-visibility').value;
+    const password    = document.getElementById('create-password').value;
+
+    // Validation
+    if (!name)     { showToast('Group name is required', '⚠️'); return; }
+    if (!subject)  { showToast('Subject is required', '⚠️'); return; }
+    if (!password) { showToast('A group password is required', '🔒'); return; }
+
+    const id    = 'group-' + (++groupCounter);
+    const emoji = '📚'; // default emoji for newly created groups
+
+    // Build the card element
+    const card = document.createElement('div');
+    card.className = 'group-card leader-card';
+    card.id = 'card-' + id;
+    card.dataset.password = password;
+
+    // Stagger animation for new card
+    card.style.animationDelay = '0s';
+
+    card.innerHTML = `
+      <div class="group-emoji">${emoji}</div>
+      <div class="group-header">
+        <div>
+          <div class="group-name">${escapeHtml(name)}</div>
+          <div class="group-subject">${escapeHtml(subject)}</div>
+        </div>
+        <span class="badge badge-purple">Leader</span>
+      </div>
+      <div class="group-meta" style="margin-bottom:12px">
+        <div class="group-meta-item">👤 1 member</div>
+        <div class="group-meta-item">📅 0 sessions</div>
+      </div>
+      <div class="group-actions">
+        <button class="btn btn-ghost btn-sm"
+          onclick="openEditModal({id:'${id}', name:'${escapeJs(name)}', subject:'${escapeJs(subject)}', description:'${escapeJs(description)}', maxMembers:${maxMembers}, visibility:'${visibility}', emoji:'${emoji}'})">
+          ✏️ Edit
+        </button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('${id}','${escapeJs(name)}')">
+          🗑️ Delete
+        </button>
+      </div>
+    `;
+
+    document.getElementById('groupsGrid').appendChild(card);
+
+    closeCreateModal();
+    showToast(`"${name}" created successfully!`, '🎉');
+  }
+
+  /* ── Open Edit Modal ──────────────────────────────────── */
+  function openEditModal(group) {
+    document.getElementById('edit-groupId').value     = group.id;
+    document.getElementById('edit-name').value        = group.name;
+    document.getElementById('edit-subject').value     = group.subject;
+    document.getElementById('edit-description').value = group.description || '';
+    document.getElementById('edit-maxMembers').value  = group.maxMembers;
+    document.getElementById('edit-emoji').value       = group.emoji;
+    document.getElementById('edit-visibility').value  = group.visibility;
+
+    document.querySelectorAll('.emoji-opt').forEach(el => {
+      el.classList.toggle('selected', el.dataset.emoji === group.emoji);
+    });
+
+    document.getElementById('preview-emoji').textContent   = group.emoji;
+    document.getElementById('preview-name').textContent    = group.name;
+    document.getElementById('preview-subject').textContent = group.subject;
+
+    document.getElementById('editGroupModal').classList.add('open');
+    bindPreview();
+  }
+
+  /* ── Save Group Edits ─────────────────────────────────── */
+  function saveGroupEdit() {
+    const id          = document.getElementById('edit-groupId').value;
+    const name        = document.getElementById('edit-name').value.trim();
+    const subject     = document.getElementById('edit-subject').value.trim();
+    const description = document.getElementById('edit-description').value.trim();
+    const maxMembers  = parseInt(document.getElementById('edit-maxMembers').value);
+    const emoji       = document.getElementById('edit-emoji').value;
+    const visibility  = document.getElementById('edit-visibility').value;
+
+    if (!name || !subject) {
+      showToast('Group name and subject are required', '⚠️');
+      return;
+    }
+    if (maxMembers < 2 || maxMembers > 100) {
+      showToast('Max members must be between 2 and 100', '⚠️');
+      return;
+    }
+
+    const card = document.getElementById(`card-${id}`);
+    if (card) {
+      card.querySelector('.group-emoji').textContent   = emoji;
+      card.querySelector('.group-name').textContent    = name;
+      card.querySelector('.group-subject').textContent = subject;
+      // Re-wire edit button
+      card.querySelector('.btn-ghost').setAttribute('onclick',
+        `openEditModal({id:'${id}',name:'${escapeJs(name)}',subject:'${escapeJs(subject)}',description:'${escapeJs(description)}',maxMembers:${maxMembers},visibility:'${visibility}',emoji:'${emoji}'})`
+      );
+      // Re-wire delete button with updated name
+      card.querySelector('.btn-danger').setAttribute('onclick',
+        `confirmDelete('${id}','${escapeJs(name)}')`
+      );
+    }
+
+    closeModal('editGroupModal');
+    showToast(`"${name}" updated successfully!`, '✅');
+  }
+
+  /* ── Open Delete Confirm Modal ────────────────────────── */
+  function confirmDelete(id, name) {
+    // Read password from the card's data-password attribute
+    const card     = document.getElementById(`card-${id}`);
+    const password = card ? (card.dataset.password || '') : '';
+
+    document.getElementById('delete-groupId').value          = id;
+    document.getElementById('delete-groupName-hidden').value = name;
+    document.getElementById('delete-groupPassword-hidden').value = password;
+    document.getElementById('delete-group-name').textContent = name;
+    document.getElementById('delete-confirm-input').value    = '';
+
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled       = true;
+    btn.style.opacity  = '.4';
+    btn.style.cursor   = 'not-allowed';
+
+    document.getElementById('deleteGroupModal').classList.add('open');
+  }
+
+  /* ── Validate password input ──────────────────────────── */
+  function checkDeleteConfirm() {
+    const input    = document.getElementById('delete-confirm-input').value;
+    const expected = document.getElementById('delete-groupPassword-hidden').value;
+    const btn      = document.getElementById('confirmDeleteBtn');
+
+    // Match against stored password
+    const match = (input === expected) && (expected.length > 0);
+
+    btn.disabled       = !match;
+    btn.style.opacity  = match ? '1' : '.4';
+    btn.style.cursor   = match ? 'pointer' : 'not-allowed';
+  }
+
+  /* ── Execute Delete ───────────────────────────────────── */
+  function executeDelete() {
+    const id   = document.getElementById('delete-groupId').value;
+    const name = document.getElementById('delete-groupName-hidden').value;
+
+    const card = document.getElementById(`card-${id}`);
+    if (card) {
+      card.style.transition = 'all .3s ease';
+      card.style.opacity    = '0';
+      card.style.transform  = 'scale(.95) translateY(-8px)';
+      setTimeout(() => card.remove(), 300);
+    }
+
+    closeModal('deleteGroupModal');
+    showToast(`"${name}" deleted successfully`, '🗑️');
+  }
+
+  /* ── Utility: HTML & JS string escaping ───────────────── */
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+              .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  }
+  function escapeJs(str) {
+    return str.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  }
+</script>
+</body>
+</html>
